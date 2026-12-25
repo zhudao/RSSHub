@@ -4,7 +4,7 @@ import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 
-import { extractFlashData, hasFlashContent, parseFlashItem } from './utils';
+import { hasFlashContent, parseFlashItem } from './utils';
 
 export const route: Route = {
     path: '/:important?',
@@ -47,18 +47,13 @@ async function handler(ctx) {
                     vip: '1',
                 },
             });
-            return extractFlashData(response).filter((item) => item.type !== 1);
+            return response.data;
         },
         config.cache.routeExpire,
         false
     );
 
-    const item = data
-        .filter((item) => hasFlashContent(item) && (!important || item.important))
-        .map((item) => ({
-            ...parseFlashItem(item, 'jin10:index'),
-            link: item.data?.link,
-        }));
+    const item = data.filter((item) => hasFlashContent(item) && (!important || item.important)).map((item) => parseFlashItem(item, 'jin10:index'));
 
     return {
         title: '金十数据',
